@@ -17,6 +17,7 @@ import time
 import uuid
 
 from flask import Flask, abort, jsonify, render_template, request, send_file, send_from_directory
+from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.utils import secure_filename
 
 FROZEN = getattr(sys, 'frozen', False)
@@ -24,6 +25,10 @@ APP_ROOT = sys._MEIPASS if FROZEN else os.path.dirname(os.path.abspath(__file__)
 app = Flask(__name__, template_folder=os.path.join(APP_ROOT, 'templates'),
             static_folder=os.path.join(APP_ROOT, 'static'))
 app.config['MAX_CONTENT_LENGTH'] = 500 * 1024 * 1024
+# Behind a reverse proxy that serves SlytheRINs under a path (e.g. /slytherins2/), the proxy
+# sends that path in X-Forwarded-Prefix: every URL of the page is then built with it.
+# Without a proxy the headers are absent and nothing changes.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 # Werkzeug >= 3.1 also caps the number of form parts (default 1000); an ensemble
 # can easily have more networks than that.
 app.config['MAX_FORM_PARTS'] = 20000

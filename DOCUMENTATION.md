@@ -76,6 +76,24 @@ start-up). `SLYTHERINS_HOST` and `SLYTHERINS_PORT` set the address (default `127
 docker run --rm -p 5070:5070 docker.io/evomol/slytherins2:2.0.0
 ```
 
+### Behind a reverse proxy (e.g. `http://server/slytherins2/`)
+
+SlytheRINs can be served under a path by a reverse proxy that removes the path and sends it in the
+`X-Forwarded-Prefix` header. With nginx, for a container published on port 5090:
+
+```nginx
+location = /slytherins2 { return 301 /slytherins2/; }
+location /slytherins2/ {
+    proxy_pass http://127.0.0.1:5090/;            # the trailing slash removes /slytherins2
+    proxy_set_header X-Forwarded-Prefix /slytherins2;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 500m;                    # uploads of many edge files
+    proxy_read_timeout 300s;
+}
+```
+
 ### Command line
 
 ```bash

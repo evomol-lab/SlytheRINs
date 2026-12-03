@@ -2,6 +2,10 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
+    // Address of the application: '' at the root of the server, '/slytherins2' (for example) behind a
+    // reverse proxy that serves it under a path (set by the server from X-Forwarded-Prefix).
+    const BASE = (document.body.dataset.base || '').replace(/\/+$/, '');
+    const url = (path) => `${BASE}/${path}`;
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[c]);
@@ -52,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('documentation-view').style.display = docs ? 'block' : 'none';
         document.querySelector('.container').classList.toggle('expanded', docs || !!state.summary);
         if (docs && !docsLoaded) {
-            fetch('/documentation').then((r) => {
+            fetch(url('documentation')).then((r) => {
                 if (!r.ok) throw new Error('Documentation file not found on the server.');
                 return r.text();
             }).then((md) => {
@@ -68,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('nav-documentation').addEventListener('click', () => showView('documentation'));
 
     // ------------------------------------------------------------------ capabilities
-    fetch('/api/capabilities').then((r) => r.json()).then((caps) => {
+    fetch(url('api/capabilities')).then((r) => r.json()).then((caps) => {
         state.caps = caps;
         if (caps.examples) {
             $('example-desc').textContent = `${caps.examples} RING edge files, one per conformation of the same ` +
@@ -156,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('run-btn').disabled = true;
         $('run-btn').classList.add('loading');
         try {
-            const r = await fetch('/api/jobs', { method: 'POST', body: fd });
+            const r = await fetch(url('api/jobs'), { method: 'POST', body: fd });
             let d;
             try { d = await r.json(); } catch (e) { d = {}; }
             if (!r.ok) throw new Error(d.error || (r.status === 413 ? 'The upload is too large.' : 'The analysis could not be started.'));
@@ -178,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function poll() {
         let d;
         try {
-            const r = await fetch(`/api/jobs/${state.job}`);
+            const r = await fetch(url(`api/jobs/${state.job}`));
             d = await r.json();
         } catch (e) {
             state.pollTimer = setTimeout(poll, 2000);
@@ -210,11 +214,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     $('cancel-btn').addEventListener('click', () => {
-        if (state.job) fetch(`/api/jobs/${state.job}/cancel`, { method: 'POST' });
+        if (state.job) fetch(url(`api/jobs/${state.job}/cancel`), { method: 'POST' });
     });
 
     const fileUrl = (name, download) =>
-        `/api/jobs/${state.job}/files/${encodeURIComponent(name)}${download ? '?download=1' : ''}`;
+        url(`api/jobs/${state.job}/files/${encodeURIComponent(name)}${download ? '?download=1' : ''}`);
 
     // ------------------------------------------------------------------ results
     function showResults(summary) {
@@ -734,7 +738,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Reopen the results of a job from the address bar (?job=<id>), e.g. after a reload.
     const linked = new URLSearchParams(window.location.search).get('job');
     if (linked && /^[0-9a-f]{12}$/.test(linked)) {
-        fetch(`/api/jobs/${linked}`).then((r) => (r.ok ? r.json() : null)).then((d) => {
+        fetch(url(`api/jobs/${linked}`)).then((r) => (r.ok ? r.json() : null)).then((d) => {
             if (!d) return;
             state.job = linked;
             if (d.state === 'running') {
