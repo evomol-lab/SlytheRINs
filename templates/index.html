@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SlytheRINs</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='slytherins-logo-light.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js" charset="utf-8"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+</head>
+
+<body>
+    <div class="background-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <button class="theme-toggle" id="theme-toggle" title="Toggle light/dark mode" aria-label="Toggle light/dark mode">
+        <svg id="theme-icon-light" style="display: none;" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="theme-icon-dark" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+    </button>
+
+    <div class="container glass-panel">
+        <header>
+            <div class="logo-container">
+                <img id="logo-img" src="{{ url_for('static', filename='slytherins-logo-dark.png') }}" alt="SlytheRINs logo"
+                    data-dark="{{ url_for('static', filename='slytherins-logo-dark.png') }}"
+                    data-light="{{ url_for('static', filename='slytherins-logo-light.png') }}">
+            </div>
+            <h1 class="app-title">SlytheRINs</h1>
+            <p class="subtitle">Compare residue interaction networks across protein structures and conformations</p>
+            <nav class="app-nav">
+                <button type="button" class="app-nav-btn active" id="nav-calculator">Analysis</button>
+                <button type="button" class="app-nav-btn" id="nav-documentation">Documentation</button>
+            </nav>
+        </header>
+
+        <main id="calculator-view">
+            <form id="sly-form" autocomplete="off">
+                <!-- 1. Networks -->
+                <section class="form-section">
+                    <h2><span class="step-badge">1</span>Residue interaction networks</h2>
+                    <div class="segmented" role="radiogroup" aria-label="Input source">
+                        <label><input type="radio" name="input_mode" value="upload" checked>Upload edge files</label>
+                        <label><input type="radio" name="input_mode" value="example">Example data</label>
+                    </div>
+
+                    <div class="upload-zone" id="drop-zone" tabindex="0" role="button" aria-label="Choose edge files">
+                        <input type="file" id="file-input" accept=".txt,.tsv,.edges,.zip" multiple hidden>
+                        <input type="file" id="folder-input" webkitdirectory multiple hidden>
+                        <svg class="upload-icon" width="44" height="44" viewBox="0 0 24 24" fill="none">
+                            <path d="M21 15V19C21 19.53 20.79 20.04 20.41 20.41C20.04 20.79 19.53 21 19 21H5C4.47 21 3.96 20.79 3.59 20.41C3.21 20.04 3 19.53 3 19V15"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M17 8L12 3L7 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M12 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <p class="upload-text">Drag &amp; drop RIN edge files here</p>
+                        <p class="upload-subtext">or click to browse (.txt, .tsv, .edges, or a .zip of them) ·
+                            <button type="button" class="inline-link" id="folder-btn">choose a folder</button></p>
+                        <div class="file-name-display" id="file-name">No files selected</div>
+                    </div>
+
+                    <div class="callout" id="example-zone" style="display: none;">
+                        <strong>Example data:</strong> <span id="example-desc">RING edge files of an ensemble of conformations.</span>
+                    </div>
+
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="name">Analysis name</label>
+                            <input type="text" id="name" class="input" maxlength="60" placeholder="derived from the file names">
+                            <span class="hint">Used for the zip archive.</span>
+                        </div>
+                    </div>
+
+                    <details class="explain">
+                        <summary>Which files can I use?</summary>
+                        <p>Edge lists written by <a href="https://ring.biocomputingup.it/" target="_blank" rel="noopener">RING</a>
+                            or by Sauron: tab-separated, with the columns <code>NodeId1</code>, <code>Interaction</code> and
+                            <code>NodeId2</code>, nodes written as <code>chain:position:insertion:residue</code>
+                            (e.g. <code>A:42:_:ARG</code>).</p>
+                        <p>Each file is one network (one structure or conformation). A file with several values in its
+                            <code>Model</code> column, such as RING's output for an NMR ensemble or a trajectory, is split into one
+                            network per model, so no pre-processing is needed.</p>
+                    </details>
+                </section>
+
+                <!-- 2. Statistics -->
+                <section class="form-section">
+                    <h2><span class="step-badge">2</span>Bootstrap statistics</h2>
+                    <div class="field-grid">
+                        <div class="field">
+                            <label for="bootstrap">Replicates</label>
+                            <input type="number" id="bootstrap" class="input" min="100" max="100000" step="100" value="2000">
+                            <span class="hint">More replicates give finer p-values (the smallest is 1 / (replicates + 1)).</span>
+                        </div>
+                        <div class="field">
+                            <label for="block_length">Block length (networks)</label>
+                            <input type="number" id="block_length" class="input" min="0" placeholder="automatic">
+                            <span class="hint">Automatic: from the correlation between consecutive networks; 1 for independent structures.</span>
+                        </div>
+                        <div class="field">
+                            <label for="min_changes">Minimum contact changes</label>
+                            <input type="number" id="min_changes" class="input" min="0" max="50" step="0.5" value="1">
+                            <span class="hint">A residue is reported when it changes significantly more contacts than this between two conformations.</span>
+                        </div>
+                        <div class="field">
+                            <label for="seed">Random seed</label>
+                            <input type="number" id="seed" class="input" min="0" value="1">
+                            <span class="hint">Recorded in the results: the same seed gives the same intervals.</span>
+                        </div>
+                    </div>
+                    <details class="explain">
+                        <summary>What is resampled?</summary>
+                        <p>The networks. Each replicate draws as many networks as the input, with replacement, and every
+                            statistic is recomputed; the spread of the replicates gives the 95% confidence intervals and the
+                            p-values. Frames of a trajectory or conformations of an ensemble are correlated, so the networks are
+                            drawn in blocks of consecutive networks (moving-block bootstrap); the block length follows the
+                            autocorrelation time of the residues' degree. No grouping of the networks into states is needed.</p>
+                    </details>
+                </section>
+
+                <div class="btn-row">
+                    <button type="button" class="submit-btn" id="run-btn" disabled><span>Analyze networks</span><div class="loader"></div></button>
+                </div>
+            </form>
+
+            <div class="job-panel" id="job-panel" aria-live="polite">
+                <div class="job-head">
+                    <span id="progress-text">Starting…</span>
+                    <button type="button" class="link-btn" id="cancel-btn">Cancel</button>
+                </div>
+                <div class="progress"><div id="progress-bar"></div></div>
+                <details style="margin-top: 8px;">
+                    <summary class="hint" style="cursor: pointer;">Log</summary>
+                    <pre class="log-box" id="log-box"></pre>
+                </details>
+            </div>
+
+            <div id="error-message" class="error-message" role="alert"></div>
+
+            <!-- Results -->
+            <section class="results" id="results">
+                <div class="results-head">
+                    <h2 id="results-title">Results</h2>
+                    <a class="download-btn inline" id="zip-btn" href="#">Download all results (.zip)</a>
+                </div>
+                <div class="tiles" id="tiles"></div>
+                <div class="tabs" role="tablist">
+                    <button type="button" class="tab-btn active" data-tab="residues" role="tab">Residues</button>
+                    <button type="button" class="tab-btn" data-tab="networks" role="tab">Networks</button>
+                    <button type="button" class="tab-btn" data-tab="interactions" role="tab" id="tab-interactions-btn">Chemical interactions</button>
+                    <button type="button" class="tab-btn" data-tab="files" role="tab">Files</button>
+                </div>
+
+                <!-- Residues -->
+                <div class="tab-pane active" id="pane-residues">
+                    <div class="chart-grid">
+                        <div class="chart-card full">
+                            <div class="card-head">
+                                <h3>Residue profile across the networks</h3>
+                                <div class="card-controls">
+                                    <select id="profile-metric" class="input" aria-label="Metric">
+                                        <option value="degree" selected>Degree</option>
+                                        <option value="betweenness">Betweenness centrality</option>
+                                        <option value="clustering">Clustering coefficient</option>
+                                        <option value="triangles">Triangle count</option>
+                                        <option value="eigenvector">Eigenvector centrality</option>
+                                    </select>
+                                    <select id="profile-stat" class="input" aria-label="Statistic">
+                                        <option value="meanstd" selected>Mean ± STD</option>
+                                        <option value="var">Variance</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <p class="chart-sub" id="profile-sub"></p>
+                            <div class="plot" id="chart-profile"></div>
+                        </div>
+
+                        <div class="chart-card full">
+                            <h3>Degree standard deviation (DSD)</h3>
+                            <p class="chart-sub">How much each residue's number of contacts changes between networks. Shaded bands:
+                                |DSD| ≤ 0.5 and ≤ 1 (stable contacts); residues above them behave dynamically.</p>
+                            <div class="plot" id="chart-dsd"></div>
+                        </div>
+
+                        <div class="chart-card full">
+                            <h3>Degree distribution per residue</h3>
+                            <p class="chart-sub">Box plot of each residue's degree over the networks: median, quartiles and
+                                whiskers at 1.5 × IQR.</p>
+                            <div class="plot" id="chart-box"></div>
+                        </div>
+
+                        <div class="chart-card full">
+                            <div class="card-head">
+                                <h3>Residues that change contacts</h3>
+                            </div>
+                            <p class="chart-sub" id="change-sub"></p>
+                            <div class="plot" id="chart-change"></div>
+                        </div>
+
+                        <div class="chart-card full">
+                            <h3>Degree compared with the rest of the protein</h3>
+                            <p class="chart-sub" id="dvr-sub"></p>
+                            <div class="plot" id="chart-dvr"></div>
+                        </div>
+                    </div>
+
+                    <h3 class="section-title" id="dynamic-title">Residues that change contacts the most</h3>
+                    <div class="table-wrap" id="dynamic-wrap"><table class="data-table" id="dynamic-table"></table></div>
+
+                    <h3 class="section-title">Top hubs (mean eigenvector centrality)</h3>
+                    <div class="table-wrap"><table class="data-table" id="hubs-table"></table></div>
+                    <h3 class="section-title" id="notes-title">Notes</h3>
+                    <ul class="notes" id="notes"></ul>
+                </div>
+
+                <!-- Networks -->
+                <div class="tab-pane" id="pane-networks">
+                    <div class="tiles" id="nettype-tiles"></div>
+                    <div class="chart-grid">
+                        <div class="chart-card full">
+                            <h3>Network type: complex or random</h3>
+                            <p class="chart-sub" id="nettype-sub"></p>
+                            <div class="callout" role="note" style="margin: 8px 0 12px;">
+                                <strong>Note:</strong> this classification uses the clustering coefficient only. It does
+                                not compare the average shortest path with that of random networks, so it is an
+                                indication of small-world organisation, not a statistical test.
+                            </div>
+                            <div class="plot" id="chart-nettype"></div>
+                        </div>
+                        <div class="chart-card full">
+                            <h3>Degree assortativity of each network</h3>
+                            <p class="chart-sub" id="assort-sub"></p>
+                            <div class="plot" id="chart-assort"></div>
+                        </div>
+                        <div class="chart-card full">
+                            <div class="card-head">
+                                <h3>Network properties</h3>
+                                <div class="card-controls">
+                                    <select id="netstat" class="input" aria-label="Property">
+                                        <option value="edges" selected>Edges</option>
+                                        <option value="nodes">Nodes (residues with at least one contact)</option>
+                                        <option value="density">Density</option>
+                                        <option value="avg_clustering">Average clustering coefficient</option>
+                                        <option value="clustering_ratio">Clustering ratio C / C_random</option>
+                                        <option value="avg_shortest_path">Average shortest path (largest component)</option>
+                                        <option value="components">Connected components</option>
+                                        <option value="lcc_nodes">Nodes in the largest component</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <p class="chart-sub">One value per network, in input order. Hover for the network name.</p>
+                            <div class="plot" id="chart-netstat"></div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="card-head">
+                                <h3>Mean degree distribution</h3>
+                                <div class="card-controls">
+                                    <label class="check"><input type="checkbox" id="agg-logx"> log k</label>
+                                    <label class="check"><input type="checkbox" id="agg-logy"> log P(k)</label>
+                                </div>
+                            </div>
+                            <p class="chart-sub">Number of residues with degree k, mean ± STD over all networks.</p>
+                            <div class="plot" id="chart-aggdeg"></div>
+                        </div>
+                        <div class="chart-card">
+                            <div class="card-head">
+                                <h3>Degree distribution of one network</h3>
+                                <div class="card-controls">
+                                    <label class="check"><input type="checkbox" id="one-logx"> log k</label>
+                                    <label class="check"><input type="checkbox" id="one-logy"> log P(k)</label>
+                                </div>
+                            </div>
+                            <select id="network-select" class="input" aria-label="Network" style="margin-bottom: 8px;"></select>
+                            <p class="chart-sub" id="onedeg-sub"></p>
+                            <div class="plot" id="chart-onedeg"></div>
+                        </div>
+                    </div>
+                    <details class="explain" style="margin-bottom: 20px;">
+                        <summary>Table of the selected network</summary>
+                        <div class="table-wrap" style="margin-top: 8px;"><table class="data-table" id="network-table"></table></div>
+                    </details>
+                </div>
+
+                <!-- Interactions -->
+                <div class="tab-pane" id="pane-interactions">
+                    <div class="chart-grid">
+                        <div class="chart-card full">
+                            <div class="card-head">
+                                <h3>Interactions per residue: overview</h3>
+                                <div class="card-controls">
+                                    <select id="inter-level" class="input" aria-label="Grouping">
+                                        <option value="family" selected>By interaction type (HBOND, VDW…)</option>
+                                        <option value="subtype">By type and atom groups (HBOND:SC_MC…)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <p class="chart-sub">Mean number of interactions of each type per residue and network. Atom groups are
+                                given from the residue's side: <code>SC_MC</code> is its side chain with the partner's main chain.</p>
+                            <div class="plot" id="chart-heat"></div>
+                        </div>
+                        <div class="chart-card full">
+                            <div class="card-head">
+                                <h3 id="inter-title">Interaction counts</h3>
+                                <div class="card-controls">
+                                    <select id="inter-type" class="input" aria-label="Interaction type"></select>
+                                </div>
+                            </div>
+                            <p class="chart-sub">Mean count per network, with the standard deviation as error bars.</p>
+                            <div class="plot" id="chart-inter"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Files -->
+                <div class="tab-pane" id="pane-files">
+                    <div class="files-list" id="files-list"></div>
+                    <p class="hint">Every chart can also be saved as PNG or SVG from its toolbar (top right of the chart, on hover).</p>
+                </div>
+            </section>
+        </main>
+
+        <div id="documentation-view" class="documentation-view" style="display: none;">
+            <div id="doc-content" class="doc-content">
+                <div class="doc-loading">Loading documentation…</div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <a href="http://bioinfo.imd.ufrn.br" target="_blank" rel="noopener noreferrer">
+            <img src="{{ url_for('static', filename='EvoMol-logo.png') }}" alt="EvoMol Lab logo" class="footer-logo">
+        </a>
+        <p>developed by the EvoMol-Lab Team, BioME/UFRN · powered by NetworkX, SciPy and Plotly</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+
+</html>

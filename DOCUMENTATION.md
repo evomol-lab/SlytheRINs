@@ -1,357 +1,241 @@
-# SlytheRINs: A tool for analyzing and comparing protein Residue Interaction Networks (RINs)
+# SlytheRINs: comparing protein residue interaction networks (RINs)
 
-Laura Bradaschia Shimohara<sup>1</sup>, Matheus Assunção<sup>2</sup>, Marília V. A. de Almeida<sup>1</sup>, Ândrea Kelly Ribeiro dos Santos<sup>2</sup> and João Paulo M. S. Lima<sup>1</sup>.
+Laura Bradaschia Shimohara<sup>1</sup>, Matheus Epífane de Assunção<sup>2</sup>, Marília V. A. de Almeida<sup>1</sup>, Ândrea Kelly Ribeiro dos Santos<sup>2,3</sup>, Umberto Laino Fulco<sup>4</sup>, Ivanovitch Silva<sup>5</sup>, Gustavo Antônio de Souza<sup>1,6</sup>, Diego Marques Coelho<sup>6</sup>, Gilderlanio Santana de Araújo<sup>2,3</sup> and João Paulo M. S. Lima<sup>1,6</sup>.
 
-<sup>1</sup>Bioinformatics Multidisciplinary Environment - BioME. Universidade Federal do Rio Grande do Norte (UFRN), Natal, RN, Brazil. 
+<sup>1</sup>Programa de Pós-graduação em Bioinformática (PPg-Bioinfo), Instituto Metrópole Digital (IMD), Universidade Federal do Rio Grande do Norte (UFRN), Natal, RN, 59078-900, Brazil.
+<sup>2</sup>Programa de Pós-graduação em Genética e Biologia Molecular (PPGBM), Instituto de Ciências Biológicas (ICB), Universidade Federal do Pará (UFPA). Laboratório de Genética Humana e Médica (LGHM), ICB, UFPA.
+<sup>3</sup>Programa de Pós-graduação em Genética e Biologia Molecular (PPGBM), Instituto de Ciências Biológicas (ICB), Universidade Federal do Pará (UFPA). Laboratório de Bioinformática e Ciências de Dados (LBCD), ICB, UFPA.
+<sup>4</sup>Departamento de Biofísica e Farmacologia, Universidade Federal do Rio Grande do Norte, 59072-970 Natal-RN, Brazil.
+<sup>5</sup>Department of Computer Engineering and Automation. Federal University of Rio Grande do Norte (UFRN).
+<sup>6</sup>Bioinformatics Multidisciplinary Environment (BioME), Digital Metropolis Institute (IMD), Universidade Federal do Rio Grande do Norte (UFRN), Natal, RN, 59078-900, Brazil.
 
-<sup>2</sup>Universidade Federal do Pará (UFPA).
+Preprint: [https://doi.org/10.64898/2026.02.26.708270](https://doi.org/10.64898/2026.02.26.708270)
 
-# Application Documentation
+## Contents
 
-<!-- vscode-markdown-toc -->
-- [1. Introduction](#Introduction)
-- [2. Key Features](#KeyFeatures)
-- [3. Requirements & Installation](#RequirementsInstallation)
-- [4. How to Run the App](#HowtoRuntheApp)
-- [5. User Interface Overview](#UserInterfaceOverview)
-	* 5.1. [5.1. Sidebar](#Sidebar)
-	* 5.2. [5.2. Main Dashboard Area](#MainDashboardArea)
-- [6. Analysis Sections (Tabs)](#AnalysisSectionsTabs)
-	* 6.1. [6.1. Part 1: RIN Comparison & Network Complexity](#Part1:RINComparisonNetworkComplexity)
-	* 6.2. [6.2. Part 2: Chemical Interaction Analysis](#Part2:ChemicalInteractionAnalysis)
-	* 6.3. [6.3. Part 3: AlphaMissense Integration](#Part3:AlphaMissenseIntegration)
-- [7. Output/Downloads](#OutputDownloads)
-- [8. Troubleshooting/Notes](#TroubleshootingNotes)
-- [9. Citation/Contact (Example)](#CitationContactExample)
-- [10. Disclaimer](#Disclaimer)
+1. [Introduction](#introduction)
+2. [Input files](#input-files)
+3. [Running SlytheRINs](#running-slytherins)
+4. [Results: residues](#results-residues)
+5. [Results: networks](#results-networks)
+6. [Results: chemical interactions](#results-chemical-interactions)
+7. [Output files](#output-files)
+8. [What changed in version 2](#what-changed-in-version-2)
+9. [Citation, contact and disclosure](#citation-contact-and-disclosure)
 
-<!-- vscode-markdown-toc-config
-	numbering=true
-	autoSave=true
-	/vscode-markdown-toc-config -->
-<!-- /vscode-markdown-toc -->
+## Introduction
 
-## <a name='Introduction'></a>1. Introduction
+A residue interaction network (RIN) represents a protein structure as a graph: residues are the nodes and their
+non-covalent (and disulfide) interactions are the edges. SlytheRINs compares many RINs of the same protein, for
+example the models of an NMR ensemble, the frames of a molecular dynamics trajectory, normal-mode conformations
+from The Room of Conformations, or structures of different complexes, and shows how each residue's connectivity,
+centrality and chemical interactions change from one network to the next.
 
-SlytheRINs is an interactive Python web application built with Streamlit ([https://streamlit.io]([https://streamlit.io](https://streamlit.io))), designed to analyze and compare protein Residue Interaction Networks (RINs). These graphs represent the amino acid residues as the nodes and their chemical interactions as the edges. They can be easily generated from a single or multiple protein structures, using computational modeling methods, normal-based mode, or molecular dynamics simulation. SlytheRINs provides an analysis dashboard to explore and compare network parameters, identify significant residue-level changes across different conformations, analyze chemical interaction types, and integrate these findings with predicted mutation effects from AlphaMissense (in the case of human proteins).
+SlytheRINs reads the edge files written by [RING](https://ring.biocomputingup.it/)
+([Del Conte et al. 2024](https://academic.oup.com/nar/article/52/W1/W306/7660079)) and by
+[Sauron](https://github.com/jpmslima/sauron), the EvoMol-Lab RIN calculator (still under benchmark testing).
 
-Currently, SlytheRINs uses [RING](https://ring.biocomputingup.it/) ([Del Conte et al. 2024](https://academic.oup.com/nar/article/52/W1/W306/7660079)) output files as input files. Due to its ease of use and adequate chemical parameter calculations, we strongly recommend using it to generate your Residue Interaction Networks. We plan to develop a custom RIN generator to integrate into future versions of SlytheRINs, but RING is the best in class for this job.
+It was developed by the [EvoMol-Lab](https://github.com/evomol-lab) team at the Bioinformatics Multidisciplinary
+Environment ([BioME](https://bioinfo.imd.ufrn.br)), Federal University of Rio Grande do Norte (UFRN), Brazil.
 
-The application was developed by the [EvoMol-Lab](https://github.com/evomol-lab) team at the Bioinformatics Multidisciplinary Environment ([BioME](https://bioinfo.imd.ufrn.br)) at the Federal University of Rio Grande do Norte (UFRN) in Brazil.
+## Input files
 
-[PDF version of the documentation](Documentation-SlytheRINs.pdf).
+Tab-separated edge lists with at least the columns `NodeId1` and `NodeId2`; the `Interaction` column is needed for
+the chemical interaction analysis. Nodes are written as `chain:position:insertion:residue`, e.g. `A:42:_:ARG`.
 
-## <a name='KeyFeatures'></a>2. Key Features
+| Input | How SlytheRINs reads it |
+| ----- | ----------------------- |
+| One file per structure (`.txt`, `.tsv`, `.edges`) | one network per file |
+| A file with several values in its `Model` column (RING output for an NMR ensemble or a trajectory, Sauron multi-model output) | split into one network per model: no pre-processing needed |
+| A `.zip` archive or a folder of edge files | every edge file inside it |
 
-- **Comparative RIN Analysis:** Upload multiple RING generated `.edges.txt` files to compare network statistics across different protein conformations or structures.
+Networks are ordered by file name in natural order (`model_2` before `model_10`). Edges whose node ids do not follow
+the format above, and edges from a residue to itself, are ignored and reported in the notes. A residue missing from a
+network (no contacts) counts as degree 0 there.
 
-- **Residue-Level Metrics:**
-  
-  - Calculate and visualize variance for degree, betweenness centrality, and clustering coefficient per residue. 
-  
-  - Mean and Standard Deviation (STD) plots for degree and triangle counts per residue.
-  
-  - Degree Standard Deviation (DSD) plot, a SlytheRINs-specific metric (inherited from [CoRINs](https://github.com/evomol-lab/CoRINs)) to highlight residues with stable vs. dynamic connectivity.
+With more than one chain, residues are labelled `chain:position:residue`; otherwise `position:residue`.
 
-- **Statistical Significance Testing:**
-  - Paired t-tests to identify residues with degrees significantly different from the network average.
-  - Chi-squared tests to assess if the variation in a residue's degree across networks is statistically significant (compared to a Poisson process).
+## Running SlytheRINs
 
-- **Global Network Metrics:**
-  - Assortativity coefficient calculation for each network, with an overall t-test for significance.
-  - Per-network complexity analysis, including:
-    - Network density.
-    - Average clustering coefficient.
-    - Average shortest path length (for the most significant connected component).
-    - Interactive degree distribution plot (with linear/log scaling options).
+### Web interface
 
-- **Chemical Interaction Analysis:**
-  - Quantification and visualization of different types of chemical interactions (e.g., HBOND, VDW, IONIC) per residue, if this information is present in the input files.
-
-- **AlphaMissense Integration:**
-  - Direct download and processing of AlphaMissense substitution prediction data from the [AlphaFold EBI database](https://alphafold.ebi.ac.uk/) using a [UniProt](https://www.uniprot.org/) ID (for human proteins).
-  - Option to upload custom AlphaMissense data files (`.tsv`/`.csv`).
-  - Visualization of AlphaMissense classification counts and score distributions per position.
-
-- **Data Export & Reporting:**
-  - Download options for all generated data tables as `.tsv` files.
-  - Download options for all plots as high-resolution `.png` images.
-  - Generation of a comprehensive PDF report summarizing the analysis.
-  - Option to download all generated data and plots in a single `.zip` archive.
-
-## <a name='RequirementsInstallation'></a>3. Requirements & Installation
-
-To run SlytheRINs locally, you will need Python 3.x and the following packages:
-
-```
-streamlit>=1.52.0
-pandas
-networkx
-plotly>=6.1.0
-scipy==1.15.3
-numpy
-matplotlib
-requests
-fpdf2
-statsmodels
-kaleido>=1.0.0
+```bash
+pip install -r requirements.txt
+python SlytheRINsGUI.py            # then open http://127.0.0.1:5070
 ```
 
-You can install these packages using `pip`:
+Drop the edge files (or a folder, or a `.zip`) on the upload area, or choose **Example data** (500 RING networks of
+conformations of one protein), and click **Analyze networks**. Each analysis runs as a job: its progress and log are
+shown, it can be cancelled, and the address bar (`?job=…`) reopens its results later. Jobs are stored in
+`slytherins_jobs/` (environment variable `SLYTHERINS_JOBS_DIR`; `SLYTHERINS_JOB_RETENTION_DAYS` deletes old jobs at
+start-up). `SLYTHERINS_HOST` and `SLYTHERINS_PORT` set the address (default `127.0.0.1:5070`).
 
-```
-pip install streamlit pandas networkx plotly scipy numpy matplotlib requests fpdf2 kaleido statsmodel
-```
+### Container
 
- DejaVu Font files (open-source) are also included in SlytheRINs’ repository fonts folder for full PDF report functionality. The script is configured to look for them there. If these fonts are not found, the PDF report will use a default font, and special characters (like "’", "“", "”") might not render correctly, potentially leading to FPDFUnicodeEncodingException errors.
-
-## <a name='HowtoRuntheApp'></a>4. How to Run the App
-
-For a small number of RIN files (or up to 200 mb of text files), you can use the tool hosted in Streamlit, at the following address: [slytherins.streamlit.app](https://slytherins.streamlit.app/).
-
-If you need to execute several analyses or have large multiple conformations files, we recommend a local execution.
-
-- Download the repository files or execute the command:
-
-```
-git clone https://github.com/jpmslima/SlytheRINs.git
+```bash
+docker run --rm -p 5070:5070 docker.io/evomol/slytherins:2.0.0
 ```
 
-- Enter in SlytheRINs folder and ensure all required packages and font files are installed/placed as described above.
+### Command line
 
-- Open your terminal or command prompt and install all dependencies:
-
-```
-pip install streamlit pandas networkx plotly scipy numpy matplotlib requests fpdf2 kaleido statmodels
-```
-
-- Navigate to the directory where you saved the SlytheRINs Python script (e.g., `SlytheRINs.py`).
-
-- Run the command:  
-
-```
-streamlit run SlytheRINs.py
+```bash
+python slytherins.py rins/ --outdir results
+python slytherins.py ensemble.txt --name my_protein --outdir results   # multi-model file
+python slytherins.py rins/ --bootstrap 5000 --block-length 0 --seed 1  # bootstrap settings (0 = automatic block)
+python slytherins.py --help
 ```
 
-- The application should open automatically in your default web browser, using `localhost`.
-
-## <a name='UserInterfaceOverview'></a>5. User Interface Overview
-
-The SlytheRINs application is organized with a sidebar for controls and a central dashboard area for displaying results.
-
-###  <a name='Sidebar'></a>5.1. Sidebar
-
-##### Data Upload Section:
-
-###### RIN Data:
-
-- **Upload RIN `.edges.txt` files:** Allows uploading multiple `.edges.txt` files generated by [RING](https://ring.biocomputingup.it/). These files define the edges (interactions) in your residue networks.
-
-- **Example RIN files:** A checkbox to load pre-packaged example RIN files for quick testing and demonstration.
-
-###### AlphaMissense Data:
-
-- **Enter UniProt Accession:** Text input to provide a human protein's UniProt ID (e.g., P03891).
-
-- **Download & Process from AlphaFold DB:** Button to fetch AlphaMissense substitution data directly from the AlphaFold EBI database for the entered UniProt ID.
-
-- **Upload AlphaMissense .tsv/.csv file:** This allows uploading a custom file containing AlphaMissense predictions. The app can handle both the official AlphaFold DB CSV format and a simpler 4-column TSV/CSV format (often a result of grep).
-
-- **Example AlphaMissense file:** A checkbox to load a pre-packaged example AlphaMissense data file.
-
-###### Report Generation Section:
-
-- **Prepare Data for Reports:** After completing your analyses, click this button to gather all generated metrics, plots, and data tables.
-
-- **Download PDF Report:** Becomes active after preparing data; downloads a comprehensive PDF summary of the analyses.
-
-- **Download All Data & Plots (`.zip`):** Becomes active after preparing data; downloads a ZIP archive containing all generated TSV data files and PNG plot images.
-
-### <a name='MainDashboardArea'></a>5.2. Main Dashboard Area
-
-The main results are organized into three tabs:
-
-- **Tab 1:** RIN Comparison & Network Complexity
-
-- **Tab 2:** Chemical Interactions
-
-- **Tab 3:** AlphaMissense Integration
-
-## <a name='AnalysisSectionsTabs'></a>6. Analysis Sections (Tabs)
-
-### <a name='Part1:RINComparisonNetworkComplexity'></a>6.1. Part 1: RIN Comparison & Network Complexity
-
-This section compares multiple RINs and analyzes the complexity of individual networks.
-
-- **Summary Metrics:**
-  - **Number of Networks Loaded:** Total count of successfully processed RIN files.
-  - **Total Unique Residues Identified:** Count all unique residues found across all loaded networks.
-
-- **Variance Plots (Across All Networks):** These plots highlight residues whose network properties change significantly across input RINs.
-  - **Degree Variance:** This shows the variance in the number of connections (degrees) for each residue. High variance suggests dynamic connectivity.
-  - **Betweenness-centrality Variance:** Shows the variance in how often a residue lies on the shortest paths between other residues. High variance suggests a changing role in network communication.
-  - **Clustering Coefficient Variance:** Shows the variance in how well-connected a residue's immediate neighbors are. High variance indicates changes in local network density.
-
-- **Mean & STD Plots (Across All Networks):**
-  - **Triangle Counts:** Displays each residue’s average (mean) involvement in triangles (3 mutually connected residues) and its variability (standard deviation) across conformations.
-  - **Degree Values:** Displays each residue’s average (mean) degree and variability (standard deviation) across conformations.
-  - **Eigenvector Centrality:** Displays each residue’s average (mean) eigenvector centrality and its variability. Eigenvector centrality measures a node's influence based on the centrality of its neighbors.
-
-- **Top 10 Hubs (Mean Eigenvector Centrality):**
-  - A table describing the top ten residues hubs based on their mean eigenvector centrality values. The table has the Node_ID (amino acid residue and position), the residue's mean degree and mean eigenvector centrality values.
-
-- **Degree Distribution per Residue (Box Plot - Across All Networks):**
-  - For each residue, this box plot shows the distribution (median, quartiles, outliers) of its degree values across all analyzed networks.
-
-- **Degree Standard Deviation (DSD) Plot:**
-  - A SlytheRINs-specific metric displaying each residue's Degree Standard Deviation (DSD). It highlights how variable a residue's number of interactions is. Low DSD indicates stable connections; high DSD suggests dynamic behavior. Shaded regions indicate thresholds for low DSD (±0.5/±1.0).
-
-- **Assortativity & Significance (Per Network):**
-  - Plots the degree assortativity coefficient for each network (Network Index on x-axis).
-  - Provides an overall t-test result comparing the mean assortativity across all networks to zero.
-
-- **Significance Plots (Across All Networks):**
-  - Degree Significance (Paired T-test vs. Others): For each residue, this tests if its degree (across networks) significantly differs from the average degree of all other residues in those same networks. Low p-values (e.g., below the red line at 0.05) suggest statistically significant differences.
-  - Degree Variation Significance (vs. Poisson): For each residue, this tests if the variation of its degree values (across networks) is significantly different from what would be expected by a random (Poisson) process. Low p-values suggest the variation is not merely random.
-
-- **Network Complexity Analysis (Per Selected Network):**
-  - Allows selection of a single network from the uploaded set via a dropdown menu.
-  - **Metrics Displayed:**
-    - Number of Nodes.
-    - Number of Edges.
-    - Network Density.
-    - Average Clustering Coefficient. 
-    - Average Shortest Path Length (calculated for the most significant connected component if the graph is disconnected).
-
-- **Degree Distribution Plot:** A bar and scatter charts showing the distribution of node degrees (how many nodes have k connections). Checkboxes allow toggling log scales for the X and Y axes to help identify potential power-law distributions characteristic of scale-free networks.
-
-- **Aggregated Degree Distribution (All Networks):**
-Shows the mean count of nodes (P(k)) for each degree (k) across all uploaded networks. The shaded area represents +/- standard deviation. Checkboxes allow toggling log scales for the X and Y axes to help identify potential power-law distributions characteristic of scale-free networks.
-
-### <a name='Part2:ChemicalInteractionAnalysis'></a>6.2. Part 2: Chemical Interaction Analysis
-
-This section is active if the uploaded .edges.txt files contain an "Interaction" column (as typically generated by [RING](https://ring.biocomputingup.it/)).
-
-- It quantifies and visualizes the mean count (and standard deviation) of different types of chemical interactions (e.g., HBOND, VDW, IONIC, PIPISTACK, etc.) for each residue across all networks.
-
-- Each interaction type gets its plot, displayed in a panel layout (typically two plots per row).
-
-- The interactions calculated by RING are:
-
-| Symbol    | Interaction                      |
-| --------- | -------------------------------- |
-| HBOND     | Hydrogen bond                    |
-| SSBOND    | Disulfide bridge (covalent bond) |
-| IONIC     | Ionic bond                       |
-| VDW       | van der Waals interaction        |
-| PICATION  | π-cation                         |
-| PIPISTACK | π-π stacking                     |
-| PIHBOND   | π-hydrogen                       |
-| METAL_ION | Metal ion coordination           |
-| HALOGEN   | Halogen bond                     |
-| IAC       | Inter-Atomic Contact             |
-
-SlytheRINs uses RING’s attributes; it does not modify them. If you want to alter the interaction parameters, please execute RING with these modifications, using their [webpage](https://ring.biocomputingup.it/) or standalone package [HERE](https://biocomputingup.it/download).
-
-### <a name='Part3:AlphaMissenseIntegration'></a>6.3. Part 3: AlphaMissense Integration
-
-This section allows integration and visualization of AlphaMissense pathogenicity predictions.
-
-##### Data Input:
-
-- **Direct Download:** Enter a UniProt ID for a human protein and click "Download & Process from AlphaFold DB". The app fetches the aa-substitutions.csv file.
-
-- **File Upload:** Upload a `.tsv` or `.csv` file. The app attempts to parse:
-  
-  - The official AlphaFold DB CSV format (columns: `protein_variant`, `am_pathogenicity`, `am_class`).
-  
-  - A 4-column format (`ProteinID`, `Mutation`, `AM_Score`, `AM_Classification`), often from `grep` output.
-
-- **Example File:** Use a pre-packaged example.
-
-##### Data Processing:
-
-- Extracts residue position from the mutation string (e.g., A123G -> 123).
-
-- Converts AlphaFold DB classification terms (LPath, LBen, Amb) to pathogenic, benign, and ambiguous for consistency with the internal color map.
-
-##### Plots:
-
-- **AlphaMissense Classification Counts:** A stacked bar chart showing the count of 'pathogenic', 'benign', and 'ambiguous' classifications for mutations at each residue position.
-
-- **AlphaMissense Score Distribution:** A box plot showing the distribution of AlphaMissense pathogenicity scores (0 to 1) for all possible amino acid changes at each residue position. Shaded regions indicate thresholds for likely benign, ambiguous, and likely pathogenic.
-
-##  <a name='OutputDownloads'></a>7. Output/Downloads
-
-For most generated plots and data tables, SlytheRINs provides download options:
-
-- **Data (TSV):** Download the underlying numerical data for a plot or analysis as a Tab-Separated Values file.
-
-- **Plot (PNG):** Download the currently displayed plot as a high-resolution PNG image. (This requires the Kaleido package.)
-
-###### Report Generation (from Sidebar):
-
-1. **Prepare Data for Reports:** Click this button after running your desired analyses. It collects all generated metrics, plot figures, and data table references into `st.session_state`.
-
-2. **Download PDF Report:** Once data is prepared, this button becomes active. It generates a multi-page PDF document containing:
-   
-   1. A title page and generation timestamp.
-   
-   2. Chapter titles for each analysis part.
-   
-   3. Key summary metrics.
-   
-   4. Plot captions/descriptions followed by the plot images.
-
-> *Note: TSV data tables are not directly embedded in the PDF to keep it concise, but are available in the ZIP download.*
-
-3. **Download All Data & Plots (`.zip`):** After preparing data, this button generates a ZIP archive containing:
-- A `Report_Summary.txt` file with key metrics and a list of included files.
-
-- A data/ subfolder with all generated TSV data files.
-
-- A plots/ subfolder with all generated PNG plot images.
-
-##  <a name='TroubleshootingNotes'></a>8. Troubleshooting/Notes
-
-- **PNG Export Failure:** If PNG downloads fail, ensure kaleido 1.0 or newer is installed (`pip install --upgrade "kaleido>=1"`). Kaleido 1.x also needs Google Chrome or Chromium on the machine; if neither is installed, run `plotly_get_chrome` to download a copy.
-
-- **PDF Generation Issues / Unicode Errors:**
-  
-  - Ensure `fpdf2` is installed (`pip install fpdf2`).
-  
-  - For correct rendering of special characters (e.g., "’", "“", "”") in the PDF, download the DejaVu Sans font family (`DejaVuSans.ttf`, `DejaVuSans-Bold.ttf`, `DejaVuSans-Oblique.ttf`, `DejaVuSans-BoldOblique.ttf`). Place these `.ttf` files in a subdirectory named fonts within the same directory as your SlytheRINs script. If these are not found, the app will issue a warning and fall back to a default font, which may not support all characters.
-
-- **AlphaFold DB Download:** The direct download feature for AlphaMissense data using a UniProt ID is specific to the AlphaFold EBI database and primarily works for human proteins for which this data is available.
-
-- **File Formats:**
-  
-  - **RIN Data:** Expects `.edges.txt files`, typically tab-separated, with at least `'NodeId1'` and `'NodeId2'` columns. An Interaction column is also required for chemical interaction analysis (Part 2). Node IDs are expected in the format Chain:Position:ResID:AtomName (e.g., A:123:ALA:CA).
-  
-  - **AlphaMissense Upload:** Can handle the official CSV from AlphaFold DB or a 4-column (`ProteinID`, `Mutation`, `Score`, `Classification`) TSV/CSV, often without headers if it's a `grep` output.
-
-- **Performance:** Analyzing a large number of RIN files or large individual networks can be computationally intensive and may take time. Generating PDF and ZIP reports with many plots can also be resource-intensive.
-
-##  <a name='CitationContactExample'></a>9. Citation/Contact (Example)
-
-If you use SlytheRINs in your research, please consider citing it.
-
-Please visit the [EvoMol-Lab GitHub](http://github.com/evomol-lab) page or contact the developers for issues, suggestions, or contributions.
-
-##  <a name='Disclaimer'></a>10. Disclaimer
-
-The developer team used generative AI tools for the following tasks:
-
-- Code revision and optimization.
-
-- Writing code for the following tasks:
-  
-  - Generate PDF reports.
-  
-  - Generate download links for `.tsv` and `.png` files.
-  
-  - Generate report summaries and `.zip` file download for all the analysis plots and files.
-
-- Elaborate documentation topic structure.
-
-- Review english language.
+The command line writes the same files as the web interface. The metrics of the individual networks are computed in
+parallel (`--workers`, default: number of CPUs, at most 8).
+
+## Results: residues
+
+**Residue profile across the networks.** For every residue, the mean ± standard deviation (band) or the variance over
+the networks of:
+
+- **Degree**: number of residues in contact.
+- **Betweenness centrality**: fraction of shortest paths that pass through the residue; high values mark bridges and
+  bottlenecks of communication in the structure.
+- **Clustering coefficient**: how connected the residue's neighbours are to each other.
+- **Triangle count**: groups of three mutually connected residues the residue belongs to.
+- **Eigenvector centrality**: influence through well-connected neighbours. Eigenvector centrality is only defined on a
+  connected graph, so it is computed on each network's largest connected component; residues outside it get 0.
+
+High variance marks residues whose role in the network changes between structures.
+
+**Degree standard deviation (DSD).** A SlytheRINs metric (inherited from [CoRINs](https://github.com/evomol-lab/CoRINs)):
+the standard deviation of each residue's degree, drawn as ±DSD. Shaded bands mark |DSD| ≤ 0.5 and ≤ 1: residues inside
+them keep their contacts; residues above them behave dynamically.
+
+**Degree distribution per residue.** Box plot of each residue's degree over the networks (median, quartiles, whiskers at
+1.5 × IQR).
+
+### Bootstrap statistics
+
+The questions below do not need the networks to be grouped into states (apo/holo, clusters…). Their uncertainty is
+estimated with a bootstrap over the networks: each replicate draws as many networks as the input, with replacement,
+and recomputes every statistic (2000 replicates by default). Frames of a trajectory or conformations of an ensemble are
+correlated, so the networks are drawn in blocks of consecutive networks (moving-block bootstrap). The block length is
+the integrated autocorrelation time of the residues' degree along the input order (median over residues, Sokal's
+automatic window): it is 1 for independent structures and grows with the correlation between neighbouring frames. It
+can also be set by hand, and the random seed is recorded so the intervals can be reproduced.
+
+Intervals are 95% percentile intervals. p-values are bootstrap p-values (the smallest possible is
+1 / (replicates + 1)) and are corrected for the number of residues tested with the Benjamini–Hochberg false discovery
+rate: residues with q < 0.05 are highlighted. Because neighbouring frames carry little new information, the block
+bootstrap gives wider intervals and larger p-values than tests that treat every network as independent.
+
+**Residues that change contacts.** For each pair of residues, SlytheRINs counts the fraction f of the networks in which
+they are in contact. Two networks drawn at random differ on that contact with probability 2f(1 − f) (0 for a contact
+that is always or never present, 0.5 for one present in half of the networks). Summed over the residue's partners, this
+gives the **expected number of contacts that change between two conformations**. Unlike the degree and the DSD, it
+also counts partners that are swapped while the number of contacts stays the same: a residue that loses one partner
+and gains another keeps its degree but changes two contacts. A residue is marked as changing contacts when this number
+is significantly larger than **1 contact** (one-sided bootstrap test, H0: contact changes ≤ 1). The threshold is
+absolute, so the result does not depend on how dynamic the rest of the protein is; it can be changed in the form
+(*Minimum contact changes*) or with `--min-changes`. In sparse networks (one or two contacts per residue) few or no
+residues reach the threshold. The table lists the residues with the largest values, with their number of partners, stable
+contacts (present in at least 90% of the networks) and transient contacts (10–90%).
+
+**Degree compared with the rest of the protein.** The mean over the networks of the residue's degree minus the mean
+degree of all other residues in the same network, with its 95% interval and a two-sided bootstrap test against 0.
+Positive values mark residues with more contacts than the average residue (hubs). This measures the level of the
+degree, not its variation between networks: with many networks almost every residue differs from the average, so
+read the size of the difference, not only the q-value.
+
+**DSD** is shown with its bootstrap 95% interval.
+
+**Top hubs.** The ten residues with the highest mean eigenvector centrality, with their mean degree.
+
+## Results: networks
+
+- **Network type: complex or random**, with the same criterion as Sauron. A random (Erdős–Rényi) network with the
+  same number of residues and contacts has an expected clustering coefficient equal to its density
+  (C_random = density). A network is classified as **Small-World (Complex)** when its average clustering coefficient C
+  is more than twice that value (C / C_random > 2) and it has more than 10 residues; otherwise it is
+  **Random (Non-Complex)**. The chart shows C / C_random for every network, and the tiles count how many networks
+  fall in each class. This is a clustering-only heuristic: it does not compare path lengths with random graphs, so read
+  it as an indication, not a test. Very sparse networks (few contacts per residue, few triangles) tend to be classified
+  as random.
+- **Degree assortativity of each network**: positive when residues with many contacts tend to contact each other,
+  negative when they contact residues with few contacts. A one-sample t-test compares the values with 0.
+- **Network properties** of each network: nodes, edges, density, average clustering coefficient, connected
+  components, size of the largest component and average shortest path length (largest component).
+- **Mean degree distribution**: number of residues with degree k, mean ± STD over all networks (a network without
+  residues of degree k counts as 0).
+- **Degree distribution of one network**, with a least-squares line fitted in the axes shown. With both axes in log
+  scale, a straight line suggests a power law (scale-free network); RINs are usually not scale-free, because the
+  number of contacts of a residue is limited by its size and packing.
+
+## Results: chemical interactions
+
+For each interaction type, the mean and standard deviation over the networks of the number of interactions each residue
+takes part in. Each interaction is counted for **both** residues of the edge.
+
+- **By interaction type** groups the families: HBOND, VDW, IONIC, SSBOND, PIPISTACK, PICATION, PIHBOND, METAL_ION,
+  HALOGEN, IAC (RING) and WATERBRIDGE (Sauron).
+- **By type and atom groups** keeps the atom groups given by RING and Sauron (MC: main chain, SC: side chain), written
+  from the residue's side: `HBOND:SC_MC` is a hydrogen bond between the residue's side chain and the partner's main chain.
+
+The overview heat map shows every type at once; the chart below it shows one type with its standard deviation.
+SlytheRINs uses the interactions as defined by RING or Sauron; to change their criteria, recompute the networks.
+
+## Output files
+
+Every file can be downloaded from the **Files** tab or as one zip archive.
+
+| File | Content |
+| ---- | ------- |
+| `residue_metrics.tsv` | per residue: mean, STD and variance of degree, betweenness, clustering, triangles and eigenvector centrality; DSD interval; partners, stable and transient contacts, contact changes and degree vs. the rest of the protein, with 95% intervals, p- and q-values |
+| `contact_persistence.tsv` | every pair of residues in contact in at least one network: number and fraction of networks with the contact, probability that it differs between two networks |
+| `residue_metrics_per_network.tsv` | every metric of every residue in every network (long format) |
+| `network_metrics.tsv` | per network: nodes, edges, density, average clustering, C / C_random and network type, components, largest component, average shortest path, assortativity |
+| `top_hubs.tsv` | the ten residues with the highest mean eigenvector centrality |
+| `degree_distribution.tsv` | mean and STD of the number of residues with each degree |
+| `degree_distribution_per_network.tsv` | the degree distribution of every network |
+| `interaction_counts.tsv` | per residue and interaction type (family and subtype): mean, STD and total count |
+| `summary.json` | every value shown in the web interface |
+| `run.log` | log of the analysis |
+
+Charts can be saved as PNG or SVG from their toolbar (top right of each chart, on hover); images are always exported
+with a white background.
+
+## What changed in version 2
+
+- The Streamlit dashboard was replaced by a web interface shared with The Room of Conformations and Sauron (Flask
+  back end, analysis in a separate job) and by a command-line program, `slytherins.py`.
+- The AlphaMissense integration was removed.
+- Multi-model edge files are split automatically (the `pre-processing.py` script is no longer needed); `.zip` archives
+  and folders are accepted.
+- Faster: the metrics of the networks are computed in parallel and the statistical tests are vectorised. The 500
+  example networks are analysed in about 3 seconds.
+- Plots are drawn in the browser, so PNG export no longer needs Kaleido or Chromium. The PDF report was replaced by
+  the tables and the zip archive.
+- Corrections (results can differ from version 1.x):
+  - **Interaction counts** now count each interaction for both residues of the edge (1.x counted only `NodeId1`) and
+    average over all networks, counting 0 where a residue has no interaction of that type (1.x averaged only over the
+    networks where it had one).
+  - **Mean degree distribution**: networks without residues of degree k count as 0 (1.x averaged only over the
+    networks that had degree k).
+  - **Multiple chains**: residues are ordered by chain and position and labelled with their chain (1.x sorted by
+    position only, so residues with the same number in different chains were mixed up in the plots).
+- **New significance analysis.** The paired t-test against the other residues and the chi-square test of the degree
+  variation against a Poisson process were replaced by bootstrap statistics (see
+  [Bootstrap statistics](#bootstrap-statistics)), because:
+  - both tests treated every network as an independent sample, but frames of a trajectory or an ensemble are
+    correlated, which produced p-values as small as 10⁻²⁵⁰;
+  - their p-values were not corrected for testing hundreds of residues;
+  - the Poisson test was two-sided and, since the number of contacts of a residue is limited by packing, it mostly
+    flagged residues whose degree varies *less* than a Poisson process (in the example data, 295 of the 296 residues
+    with p < 0.05), the opposite of dynamic residues;
+  - the paired t-test measures whether a residue has more contacts than average, not whether its contacts change.
+- Unchanged: the per-residue metrics, variances, DSD, assortativity and the top hubs give the same values as
+  version 1.x.
+
+## Citation, contact and disclosure
+
+If you use SlytheRINs in your research, please cite the preprint above. For issues, suggestions or contributions,
+visit the [EvoMol-Lab GitHub](https://github.com/evomol-lab) page.
+
+**Disclosure.** The developer team used generative AI tools for code revision and optimisation, to write parts of
+the code (web interface, downloads) and to structure the documentation.

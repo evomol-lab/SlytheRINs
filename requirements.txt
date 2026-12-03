@@ -1,11 +1,7 @@
-streamlit>=1.52.0
-pandas
-networkx
-plotly>=6.1.0
-scipy==1.15.3
-numpy
-matplotlib
-requests
-fpdf2
-statsmodels
-kaleido>=1.0.0
+# SlytheRINs: runtime dependencies (versions tested with SlytheRINs 2.0).
+#   pip install -r requirements.txt
+networkx==3.7
+pandas==3.1.2
+numpy==2.5.5
+scipy==1.18.1
+flask==3.1.3

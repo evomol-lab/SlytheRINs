@@ -1,0 +1,21 @@
+# Build context of the SlytheRINs image: only what the Dockerfile copies.
+#
+# Everything is excluded first and the needed files are allowed back in, so new files
+# never reach the image by accident (.git/, .venv/, slytherins_jobs/, PDFs, ...).
+*
+
+!requirements.txt
+!slytherins.py
+!SlytheRINsGUI.py
+!DOCUMENTATION.md
+!readme.md
+!templates
+!templates/**
+!static
+!static/**
+!example_data/*.txt
+
+# never inside the allowed folders either
+**/__pycache__
+**/*.py[cod]
+**/.DS_Store
