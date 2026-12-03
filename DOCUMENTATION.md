@@ -73,7 +73,7 @@ start-up). `SLYTHERINS_HOST` and `SLYTHERINS_PORT` set the address (default `127
 ### Container
 
 ```bash
-docker run --rm -p 5070:5070 docker.io/evomol/slytherins:2.0.0
+docker run --rm -p 5070:5070 docker.io/evomol/slytherins2:2.0.0
 ```
 
 ### Command line

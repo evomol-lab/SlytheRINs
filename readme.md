@@ -33,8 +33,8 @@ python slytherins.py rins/ --outdir results  # command line
 Container:
 
 ```bash
-docker build -t docker.io/evomol/slytherins:2.0.0 .
-docker run --rm -p 5070:5070 docker.io/evomol/slytherins:2.0.0
+docker build -t docker.io/evomol/slytherins2:2.0.0 .
+docker run --rm -p 5070:5070 docker.io/evomol/slytherins2:2.0.0
 ```
 
 The web interface includes example data: 500 RING networks of conformations of one protein.

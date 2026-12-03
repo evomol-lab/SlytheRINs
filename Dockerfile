@@ -3,9 +3,9 @@
 # Image names are fully qualified (docker.io/...) so the same file builds with Docker
 # and with Podman, which does not resolve short names by default.
 #
-#   docker build -t docker.io/evomol/slytherins:2.0.0 .
-#   docker run --rm -p 5070:5070 docker.io/evomol/slytherins:2.0.0           # web interface
-#   docker run --rm -v "$PWD":/data -w /data docker.io/evomol/slytherins:2.0.0 \
+#   docker build -t docker.io/evomol/slytherins2:2.0.0 .
+#   docker run --rm -p 5070:5070 docker.io/evomol/slytherins2:2.0.0           # web interface
+#   docker run --rm -v "$PWD":/data -w /data docker.io/evomol/slytherins2:2.0.0 \
 #       python /opt/slytherins/slytherins.py rins/ --outdir results            # command line
 
 ARG PYTHON_IMAGE=docker.io/library/python:3.12-slim
